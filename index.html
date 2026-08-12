@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Dashboard</title>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Cairo',sans-serif;
+}
+
+:root{
+    --bg:#05070b;
+    --card:#0c1018;
+    --card2:#111722;
+    --border:rgba(0,255,170,.15);
+    --green:#00ffae;
+    --blue:#00aaff;
+    --text:#fff;
+    --muted:#737b88;
+}
+
+body{
+    min-height:100vh;
+    background:
+        radial-gradient(circle at 20% 20%,rgba(0,255,174,.07),transparent 30%),
+        radial-gradient(circle at 80% 80%,rgba(0,170,255,.07),transparent 30%),
+        var(--bg);
+    color:var(--text);
+    overflow-x:hidden;
+}
+
+/* GRID BACKGROUND */
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-2;
+
+    background-image:
+        linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+
+    background-size:45px 45px;
+}
+
+/* LOGIN */
+
+.login-screen{
+    position:fixed;
+    inset:0;
+    background:#030509;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    z-index:9999;
+
+    transition:opacity .6s;
+}
+
+.login-box{
+    width:90%;
+    max-width:420px;
+
+    padding:40px;
+
+    background:rgba(10,14,21,.9);
+
+    border:1px solid var(--border);
+    border-radius:25px;
+
+    box-shadow:
+        0 0 60px rgba(0,255,174,.05);
+
+    text-align:center;
+
+    backdrop-filter:blur(20px);
+}
+
+.login-logo{
+    font-size:40px;
+    font-weight:900;
+
+    color:var(--green);
+
+    text-shadow:
+        0 0 15px var(--green);
+}
+
+.login-box p{
+    color:var(--muted);
+    margin:8px 0 30px;
+}
+
+.input{
+    width:100%;
+
+    padding:14px 16px;
+
+    margin-bottom:15px;
+
+    border-radius:12px;
+
+    border:1px solid #1c2632;
+
+    background:#080c12;
+
+    color:white;
+
+    outline:none;
+
+    transition:.3s;
+}
+
+.input:focus{
+    border-color:var(--green);
+
+    box-shadow:
+        0 0 15px rgba(0,255,174,.08);
+}
+
+.login-btn{
+    width:100%;
+
+    padding:14px;
+
+    border:none;
+    border-radius:12px;
+
+    background:var(--green);
+
+    color:#000;
+
+    font-size:16px;
+    font-weight:900;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+.login-btn:hover{
+    transform:translateY(-3px);
+
+    box-shadow:
+        0 0 25px rgba(0,255,174,.3);
+}
+
+.error{
+    color:#ff4f6d;
+
+    font-size:13px;
+
+    margin-top:15px;
+
+    display:none;
+}
+
+/* DASHBOARD */
+
+.dashboard{
+    display:none;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    position:fixed;
+
+    right:0;
+    top:0;
+
+    width:250px;
+    height:100vh;
+
+    padding:25px 18px;
+
+    background:rgba(7,10,15,.92);
+
+    border-left:1px solid var(--border);
+
+    backdrop-filter:blur(20px);
+
+    z-index:100;
+}
+
+.logo{
+    color:var(--green);
+
+    font-size:24px;
+
+    font-weight:900;
+
+    text-align:center;
+
+    margin-bottom:45px;
+
+    text-shadow:
+        0 0 15px var(--green);
+}
+
+.menu{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+.menu button{
+    width:100%;
+
+    padding:14px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:transparent;
+
+    color:#78818e;
+
+    text-align:right;
+
+    cursor:pointer;
+
+    font-size:14px;
+
+    transition:.3s;
+}
+
+.menu button:hover,
+.menu button.active{
+    color:var(--green);
+
+    background:rgba(0,255,174,.06);
+
+    box-shadow:
+        inset -3px 0 var(--green);
+}
+
+.logout{
+    position:absolute;
+
+    bottom:25px;
+    right:18px;
+    left:18px;
+
+    padding:13px;
+
+    border:1px solid rgba(255,60,90,.15);
+
+    border-radius:12px;
+
+    color:#ff526d;
+
+    background:rgba(255,60,90,.04);
+
+    cursor:pointer;
+}
+
+/* MAIN */
+
+.main{
+    margin-right:250px;
+
+    padding:30px;
+
+    min-height:100vh;
+}
+
+.topbar{
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    margin-bottom:30px;
+}
+
+.page-title h1{
+    font-size:30px;
+}
+
+.page-title p{
+    color:var(--muted);
+
+    font-size:13px;
+
+    margin-top:4px;
+}
+
+.user{
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+}
+
+.avatar{
+    width:45px;
+    height:45px;
+
+    border-radius:50%;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--green),
+            var(--blue)
+        );
+
+    display:flex;
+
+    justify-content:center;
+    align-items:center;
+
+    color:#000;
+
+    font-weight:900;
+}
+
+/* STATS */
+
+.stats{
+    display:grid;
+
+    grid-template-columns:
+        repeat(4,1fr);
+
+    gap:18px;
+
+    margin-bottom:25px;
+}
+
+.stat{
+    padding:23px;
+
+    background:var(--card);
+
+    border:1px solid var(--border);
+
+    border-radius:20px;
+
+    transition:.3s;
+}
+
+.stat:hover{
+    transform:translateY(-5px);
+
+    border-color:var(--green);
+
+    box-shadow:
+        0 10px 30px rgba(0,255,174,.05);
+}
+
+.stat-icon{
+    font-size:25px;
+}
+
+.stat strong{
+    display:block;
+
+    font-size:28px;
+
+    margin-top:8px;
+}
+
+.stat span{
+    color:var(--muted);
+
+    font-size:12px;
+}
+
+/* CONTENT */
+
+.content-grid{
+    display:grid;
+
+    grid-template-columns:
+        1.5fr 1fr;
+
+    gap:20px;
+}
+
+.card{
+    background:var(--card);
+
+    border:1px solid var(--border);
+
+    border-radius:20px;
+
+    padding:25px;
+}
+
+.card-title{
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:25px;
+}
+
+.card-title h2{
+    font-size:19px;
+}
+
+.card-title span{
+    color:var(--green);
+
+    font-size:12px;
+}
+
+/* CHART */
+
+.chart{
+    height:270px;
+
+    display:flex;
+
+    align-items:flex-end;
+
+    gap:12px;
+
+    padding-top:20px;
+}
+
+.bar{
+    flex:1;
+
+    background:
+        linear-gradient(
+            to top,
+            var(--green),
+            rgba(0,255,174,.15)
+        );
+
+    border-radius:8px 8px 2px 2px;
+
+    min-height:20px;
+
+    position:relative;
+
+    transition:.4s;
+}
+
+.bar:hover{
+    filter:brightness(1.4);
+
+    box-shadow:
+        0 0 20px rgba(0,255,174,.25);
+}
+
+/* ACTIVITIES */
+
+.activity{
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    padding:15px 0;
+
+    border-bottom:1px solid rgba(255,255,255,.04);
+}
+
+.activity:last-child{
+    border:none;
+}
+
+.activity-icon{
+    width:42px;
+    height:42px;
+
+    border-radius:12px;
+
+    background:rgba(0,255,174,.06);
+
+    display:flex;
+
+    align-items:center;
+    justify-content:center;
+}
+
+.activity-text{
+    flex:1;
+}
+
+.activity-text strong{
+    display:block;
+
+    font-size:13px;
+}
+
+.activity-text span{
+    color:var(--muted);
+
+    font-size:11px;
+}
+
+.time{
+    color:#555;
+
+    font-size:10px;
+}
+
+/* TABLE */
+
+.table-card{
+    margin-top:20px;
+}
+
+table{
+    width:100%;
+
+    border-collapse:collapse;
+}
+
+th,
+td{
+    padding:15px;
+
+    text-align:right;
+
+    border-bottom:1px solid rgba(255,255,255,.04);
+
+    font-size:13px;
+}
+
+th{
+    color:var(--muted);
+
+    font-weight:600;
+}
+
+.status{
+    display:inline-block;
+
+    padding:5px 10px;
+
+    border-radius:20px;
+
+    font-size:10px;
+
+    color:var(--green);
+
+    background:rgba(0,255,174,.06);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+    .sidebar{
+        width:75px;
+
+        padding:20px 10px;
+    }
+
+    .logo{
+        font-size:18px;
+    }
+
+    .menu button{
+        font-size:0;
+
+        text-align:center;
+    }
+
+    .menu button::first-letter{
+        font-size:20px;
+    }
+
+    .logout{
+        font-size:0;
+    }
+
+    .logout::first-letter{
+        font-size:20px;
+    }
+
+    .main{
+        margin-right:75px;
+    }
+
+    .stats{
+        grid-template-columns:
+            repeat(2,1fr);
+    }
+
+    .content-grid{
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:550px){
+
+    .main{
+        padding:20px;
+    }
+
+    .stats{
+        grid-template-columns:1fr 1fr;
+
+        gap:10px;
+    }
+
+    .stat{
+        padding:16px;
+    }
+
+    .stat strong{
+        font-size:22px;
+    }
+
+    .page-title h1{
+        font-size:23px;
+    }
+
+    .chart{
+        height:200px;
+    }
+
+    table{
+        min-width:600px;
+    }
+
+    .table-card{
+        overflow-x:auto;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+
+<!-- ================= LOGIN ================= -->
+
+<div class="login-screen" id="loginScreen">
+
+    <div class="login-box">
+
+        <div class="login-logo">
+            ADMIN
+        </div>
+
+        <p>
+            تسجيل الدخول إلى لوحة التحكم
+        </p>
+
+        <input
+            id="username"
+            class="input"
+            type="text"
+            placeholder="اسم المستخدم"
+        >
+
+        <input
+            id="password"
+            class="input"
+            type="password"
+            placeholder="كلمة المرور"
+        >
+
+        <button
+            class="login-btn"
+            onclick="login()">
+            دخول إلى Dashboard
+        </button>
+
+        <div
+            class="error"
+            id="error">
+            اسم المستخدم أو كلمة المرور غير صحيحة
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= DASHBOARD ================= -->
+
+<div
+    class="dashboard"
+    id="dashboard">
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            ⚡ ADMIN
+        </div>
+
+        <div class="menu">
+
+            <button
+                class="active"
+                onclick="changePage('الرئيسية',this)">
+                🏠 الرئيسية
+            </button>
+
+            <button
+                onclick="changePage('المستخدمين',this)">
+                👥 المستخدمين
+            </button>
+
+            <button
+                onclick="changePage('المشاريع',this)">
+                📁 المشاريع
+            </button>
+
+            <button
+                onclick="changePage('الإحصائيات',this)">
+                📊 الإحصائيات
+            </button>
+
+            <button
+                onclick="changePage('الإعدادات',this)">
+                ⚙️ الإعدادات
+            </button>
+
+        </div>
+
+        <button
+            class="logout"
+            onclick="logout()">
+            🚪 تسجيل الخروج
+        </button>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div class="page-title">
+
+                <h1 id="pageTitle">
+                    لوحة التحكم
+                </h1>
+
+                <p>
+                    مرحباً بك مجدداً 👋
+                </p>
+
+            </div>
+
+            <div class="user">
+
+                <div>
+                    Admin
+                </div>
+
+                <div class="avatar">
+                    A
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- STATS -->
+
+        <div class="stats">
+
+            <div class="stat">
+
+                <div class="stat-icon">
+                    👥
+                </div>
+
+                <strong>
+                    12,482
+                </strong>
+
+                <span>
+                    إجمالي المستخدمين
+                </span>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-icon">
+                    📁
+                </div>
+
+                <strong>
+                    328
+                </strong>
+
+                <span>
+                    المشاريع
+                </span>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-icon">
+                    👁️
+                </div>
+
+                <strong>
+                    84.6K
+                </strong>
+
+                <span>
+                    الزيارات
+                </span>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-icon">
+                    💰
+                </div>
+
+                <strong>
+                    $8,420
+                </strong>
+
+                <span>
+                    الأرباح
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- CONTENT -->
+
+        <div class="content-grid">
+
+
+            <!-- CHART -->
+
+            <div class="card">
+
+                <div class="card-title">
+
+                    <h2>
+                        إحصائيات الزيارات
+                    </h2>
+
+                    <span>
+                        +24.8%
+                    </span>
+
+                </div>
+
+                <div class="chart">
+
+                    <div
+                        class="bar"
+                        style="height:40%">
+                    </div>
+
+                    <div
+                        class="bar"
+                        style="height:65%">
+                    </div>
+
+                    <div
+                        class="bar"
+                        style="height:50%">
+                    </div>
+
+                    <div
+                        class="bar"
+                        style="height:80%">
+                    </div>
+
+                    <div
+                        class="bar"
+                        style="height:60%">
+                    </div>
+
+                    <div
+                        class="bar"
+                        style="height:90%">
+                    </div>
+
+                    <div
+                        class="bar"
+                        style="height:72%">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTIVITY -->
+
+            <div class="card">
+
+                <div class="card-title">
+
+                    <h2>
+                        آخر النشاطات
+                    </h2>
+
+                    <span>
+                        LIVE
+                    </span>
+
+                </div>
+
+
+                <div class="activity">
+
+                    <div class="activity-icon">
+                        👤
+                    </div>
+
+                    <div class="activity-text">
+
+                        <strong>
+                            مستخدم جديد
+                        </strong>
+
+                        <span>
+                            Ahmed joined
+                        </span>
+
+                    </div>
+
+                    <div class="time">
+                        2m
+                    </div>
+
+                </div>
+
+
+                <div class="activity">
+
+                    <div class="activity-icon">
+                        📁
+                    </div>
+
+                    <div class="activity-text">
+
+                        <strong>
+                            مشروع جديد
+                        </strong>
+
+                        <span>
+                            Website Project
+                        </span>
+
+                    </div>
+
+                    <div class="time">
+                        15m
+                    </div>
+
+                </div>
+
+
+                <div class="activity">
+
+                    <div class="activity-icon">
+                        💳
+                    </div>
+
+                    <div class="activity-text">
+
+                        <strong>
+                            عملية دفع
+                        </strong>
+
+                        <span>
+                            $120.00
+                        </span>
+
+                    </div>
+
+                    <div class="time">
+                        1h
+                    </div>
+
+                </div>
+
+
+                <div class="activity">
+
+                    <div class="activity-icon">
+                        ⭐
+                    </div>
+
+                    <div class="activity-text">
+
+                        <strong>
+                            تقييم جديد
+                        </strong>
+
+                        <span>
+                            5 Stars
+                        </span>
+
+                    </div>
+
+                    <div class="time">
+                        2h
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- TABLE -->
+
+        <div class="card table-card">
+
+            <div class="card-title">
+
+                <h2>
+                    آخر المستخدمين
+                </h2>
+
+                <span>
+                    VIEW ALL
+                </span>
+
+            </div>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            المستخدم
+                        </th>
+
+                        <th>
+                            البريد
+                        </th>
+
+                        <th>
+                            الحالة
+                        </th>
+
+                        <th>
+                            التاريخ
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td>
+                            محمد
+                        </td>
+
+                        <td>
+                            mohammed@email.com
+                        </td>
+
+                        <td>
+                            <span class="status">
+                                نشط
+                            </span>
+                        </td>
+
+                        <td>
+                            اليوم
+                        </td>
+
+                    </tr>
+
+
+                    <tr>
+
+                        <td>
+                            ملاك
+                        </td>
+
+                        <td>
+                            malak@email.com
+                        </td>
+
+                        <td>
+                            <span class="status">
+                                نشط
+                            </span>
+                        </td>
+
+                        <td>
+                            أمس
+                        </td>
+
+                    </tr>
+
+
+                    <tr>
+
+                        <td>
+                            أحمد
+                        </td>
+
+                        <td>
+                            ahmed@email.com
+                        </td>
+
+                        <td>
+                            <span class="status">
+                                نشط
+                            </span>
+                        </td>
+
+                        <td>
+                            قبل يومين
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+/* LOGIN */
+
+function login(){
+
+    const username =
+        document.getElementById("username").value;
+
+    const password =
+        document.getElementById("password").value;
+
+    const error =
+        document.getElementById("error");
+
+    if(
+        username === "admin" &&
+        password === "1234"
+    ){
+
+        document.getElementById(
+            "loginScreen"
+        ).style.opacity = "0";
+
+        setTimeout(()=>{
+
+            document.getElementById(
+                "loginScreen"
+            ).style.display = "none";
+
+            document.getElementById(
+                "dashboard"
+            ).style.display = "block";
+
+        },600);
+
+    }else{
+
+        error.style.display = "block";
+
+    }
+
+}
+
+
+/* ENTER KEY */
+
+document.addEventListener(
+    "keydown",
+    function(e){
+
+        if(e.key === "Enter"){
+            login();
+        }
+
+    }
+);
+
+
+/* LOGOUT */
+
+function logout(){
+
+    document.getElementById(
+        "dashboard"
+    ).style.display = "none";
+
+    const loginScreen =
+        document.getElementById(
+            "loginScreen"
+        );
+
+    loginScreen.style.display = "flex";
+
+    setTimeout(()=>{
+
+        loginScreen.style.opacity = "1";
+
+    },50);
+
+}
+
+
+/* SIDEBAR */
+
+function changePage(name,button){
+
+    document.getElementById(
+        "pageTitle"
+    ).textContent = name;
+
+    document
+        .querySelectorAll(".menu button")
+        .forEach(btn=>{
+            btn.classList.remove("active");
+        });
+
+    button.classList.add("active");
+
+}
+
+
+/* RANDOM CHART ANIMATION */
+
+setInterval(()=>{
+
+    document
+        .querySelectorAll(".bar")
+        .forEach(bar=>{
+
+            const height =
+                Math.floor(
+                    Math.random()*70
+                ) + 25;
+
+            bar.style.height =
+                height + "%";
+
+        });
+
+},3000);
+
+</script>
+
+</body>
+</html>
